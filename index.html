@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calendário Fitness da Jennifer</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      text-align: center;
+      padding: 20px;
+    }
+    h1 {
+      margin-bottom: 10px;
+    }
+    h2 {
+      margin-bottom: 20px;
+      color: #555;
+    }
+    .calendar {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+    .day {
+      background: #ccc;
+      padding: 15px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .day.checked {
+      background: #4CAF50;
+      color: white;
+    }
+    .progress-container {
+      width: 100%;
+      max-width: 500px;
+      margin: 30px auto;
+      background: #ddd;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 25px;
+      width: 0%;
+      background: #4CAF50;
+      text-align: center;
+      color: white;
+      line-height: 25px;
+      border-radius: 20px 0 0 20px;
+      transition: width 0.3s;
+    }
+  </style>
+</head>
+<body>
+  <h1>📅 Calendário Fitness da Jennifer</h1>
+  <h2 id="title"></h2>
+
+  <div class="calendar" id="calendar"></div>
+
+  <div class="progress-container">
+    <div class="progress-bar" id="progress-bar">0/0</div>
+  </div>
+
+  <script>
+    const calendar = document.getElementById("calendar");
+    const progressBar = document.getElementById("progress-bar");
+    const title = document.getElementById("title");
+
+    const today = new Date();
+    const month = today.getMonth();
+    const year = today.getFullYear();
+    const monthNames = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    title.textContent = `${monthNames[month]} ${year}`;
+
+    let checkedDays = 0;
+    let checkedSet = new Set(JSON.parse(localStorage.getItem(`checkedDays-${year}-${month}`)) || []);
+
+    for (let i = 1; i <= daysInMonth; i++) {
+      const day = document.createElement("div");
+      day.classList.add("day");
+      day.innerText = i;
+
+      if (checkedSet.has(i)) {
+        day.classList.add("checked");
+      }
+
+      day.addEventListener("click", () => {
+        if (day.classList.contains("checked")) {
+          day.classList.remove("checked");
+          checkedSet.delete(i);
+        } else {
+          day.classList.add("checked");
+          checkedSet.add(i);
+        }
+        saveProgress();
+        updateProgress();
+      });
+
+      calendar.appendChild(day);
+    }
+
+    function updateProgress() {
+      checkedDays = checkedSet.size;
+      const percent = Math.round((checkedDays / daysInMonth) * 100);
+      progressBar.style.width = percent + "%";
+      progressBar.textContent = `${checkedDays}/${daysInMonth}`;
+    }
+
+    function saveProgress() {
+      localStorage.setItem(`checkedDays-${year}-${month}`, JSON.stringify(Array.from(checkedSet)));
+    }
+
+    // Inicializa a barra de progresso com valores salvos
+    updateProgress();
+  </script>
+</body>
+</html>
